@@ -8,12 +8,18 @@ import 'login_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
 
-  if (FirebaseAuth.instance.currentUser == null) {
-    await FirebaseAuth.instance.signInAnonymously();
+    if (FirebaseAuth.instance.currentUser == null) {
+      await FirebaseAuth.instance.signInAnonymously();
+    }
+  } catch (error) {
+    // Keeps the app usable when Firebase is not configured yet.
+    // Replace lib/firebase_options.dart via `flutterfire configure` to fix.
+    debugPrint('Firebase unavailable: $error');
   }
 
   runApp(const StudentApp());
